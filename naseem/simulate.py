@@ -1,9 +1,17 @@
 """Deterministic SYNTHETIC signals. Values here are not measured experiment results."""
-from .model import BOUNDS
+from .model import SENSORS
 SCENARIOS = ("stable", "rising", "high", "missing", "warming_up", "mixed")
+# Availability models for generated packets, never a physical wiring selection.
+SENSOR_PROFILES = {
+    "all": frozenset(SENSORS),
+    "sgp30": frozenset(("sgp30",)),
+    "sgp30-pms7003": frozenset(("sgp30", "pms7003")),
+}
 
 
-def make_packet(index, scenario="mixed", boot_id="synthetic-demo"):
+def make_packet(index, scenario="mixed", boot_id="synthetic-demo", sensors="all"):
+    if not isinstance(sensors, str) or sensors not in SENSOR_PROFILES:
+        raise ValueError("Unknown synthetic sensor profile; choose all, sgp30 or sgp30-pms7003")
     seconds = index * 5
     values = {"pm1_ug_m3": 5.0, "pm25_ug_m3": 8.0, "pm10_ug_m3": 15.0,
               "tvoc_ppb": 100, "eco2_ppm": 500, "temperature_c": 24.0,
@@ -33,6 +41,13 @@ def make_packet(index, scenario="mixed", boot_id="synthetic-demo"):
     if seconds < 15 or phase == "warming_up":
         statuses["sgp30"] = "warming_up"
         values["tvoc_ppb"] = values["eco2_ppm"] = None
+    # Apply availability after warm-up/scenario generation: absent channels must
+    # stay missing/null, including when the full-sensor scenario is high or warming.
+    for sensor, fields in SENSORS.items():
+        if sensor not in SENSOR_PROFILES[sensors]:
+            statuses[sensor] = "missing"
+            for field in fields:
+                values[field] = None
     return {"schema_version": 1, "type": "reading", "device_id": "SYNTHETIC-NOT-HARDWARE",
             "boot_id": boot_id, "sequence": index, "uptime_ms": seconds * 1000,
             "source": "synthetic", "sensor_status": statuses, "readings": values}
