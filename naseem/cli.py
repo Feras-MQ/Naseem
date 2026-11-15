@@ -9,7 +9,7 @@ import time
 from .config import load_config
 from .model import ValidationError
 from .service import Processor, LineFramer
-from .simulate import make_packet, SCENARIOS
+from .simulate import make_packet, SCENARIOS, SENSOR_PROFILES
 from .storage import Journal, export_csv, initialize_database, inspect_database, backup_database
 from .transport import run_serial
 
@@ -44,6 +44,8 @@ def build_parser():
     backup.add_argument("--output", required=True, type=Path)
     sim = commands.add_parser("simulate", help="Generate explicitly synthetic classroom records")
     sim.add_argument("--scenario", choices=SCENARIOS, default="mixed")
+    sim.add_argument("--sensors", choices=tuple(SENSOR_PROFILES), default="all",
+                     help="Synthetic sensor availability only; does not configure or connect hardware")
     sim.add_argument("--samples", type=positive_int, default=72)
     sim.add_argument("--realtime", action="store_true", help="Wait five seconds per synthetic record")
     sim.add_argument("--jsonl", help="Also write synthetic input packets to a new JSONL file")
@@ -103,7 +105,7 @@ def main(argv=None):
                         output = Path(args.jsonl).open("x", encoding="utf-8", newline="\n")
                     deadline = time.monotonic()
                     for index in range(args.samples):
-                        line = json.dumps(make_packet(index, args.scenario, boot_id=journal.run_id), allow_nan=False)
+                        line = json.dumps(make_packet(index, args.scenario, boot_id=journal.run_id, sensors=args.sensors), allow_nan=False)
                         if output:
                             output.write(line + "\n")
                         response = processor.process(line)

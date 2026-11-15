@@ -16,7 +16,7 @@ future hardware execution, not evidence that wiring has been verified here.
 It explicitly enables PMS7003, BME280 and SGP30 adapters. All three per-sensor
 flags default to zero, independently of the global wiring flag:
 `NASEEM_ENABLE_BME280`, `NASEEM_ENABLE_PMS7003`, `NASEEM_ENABLE_SGP30`.
-Enabling any sensor without `NASEEM_VERIFIED_WIRING=1` is a compile error.
+Enabling a sensor requires `NASEEM_VERIFIED_WIRING=1` or the separately guarded partial compile-fixture mode described below.
 For staged compile targets, use `esp32-bme-verified` (BME only), then
 `esp32-bme-pms-verified` (BME + PMS), then `esp32-sensors-verified` (all three).
 Pin defaults used by the adapters are centralized in `include/sensor_config.h`:
@@ -27,6 +27,26 @@ Wire initializes only if BME or SGP is enabled. Do not treat these compile
 profiles as permission to connect or upload unverified hardware. It must not be uploaded until the
 actual board/module circuitry, supplies, logic levels and connections have been
 reviewed. No upload command or wiring procedure is provided.
+
+## Partial tests with no display
+
+`esp32-sgp30-compile-check` and `esp32-sgp30-pms7003-compile-check` exercise
+SGP30 alone or with the **PMS7003 only**. Both disable BME280, ILI9341 and MQ-7.
+SGP30 does not depend on BME280; humidity compensation is not implemented.
+
+These environments use `NASEEM_SENSOR_COMPILE_FIXTURE=1`, not a verified-wiring
+assertion. Fixture mode and verified-wiring mode cannot be combined. Their
+`extra_scripts` always rejects upload/program targets, even if flags change.
+`NASEEM_PARTIAL_TEST=1` requires explicit active-bus pins before legacy defaults
+can apply, restricts the enabled devices, and checks a conservative classic-ESP32
+pin subset and collisions. A passing pin check does not validate a physical board.
+`NASEEM_ENABLE_MQ7=1` is rejected because the driver/heater control is absent.
+
+The shared `[partial_sgp30]` section contains no pins or wiring-approval flags.
+After identification/electrical review, create a separate local environment from
+the dry scaffold with the actual board and explicit active pins. Do not inherit
+or relabel the compile fixture. See [partial testing](../docs/PARTIAL_TESTING.md)
+for the software simulation, planning record and staged USB workflow.
 
 The provisional `esp32dev` target is for the reported HiLetgo ESP-WROOM-32
 (ASIN B0718T232Z); the exact development-board revision remains unverified.
@@ -42,7 +62,7 @@ current compiler/test evidence. Compilation is separate from hardware validation
 
 ## Optional adapters
 
-- **PMS7003:** UART2 RX16/TX17, 9600 8N1. Receive-only software, no wake/sleep or
+- **PMS7003:** UART2, 9600 8N1 (legacy proposed defaults RX16/TX17; partial profiles require explicit pins). Receive-only software, no wake/sleep or
   mode commands; assumes the sensor is already in active reporting mode. Parser
   storage is 32 bytes and each poll consumes at most 128 UART bytes. It checks
   header, length=28, checksum, and nonzero sensor error byte. It uses atmospheric
@@ -52,7 +72,7 @@ current compiler/test evidence. Compilation is separate from hardware validation
   `error` until a valid sample. A rejected length/checksum/error frame immediately invalidates prior data;
   only a later valid frame clears that error. Noise/header mismatches never
   refresh a prior sample, which expires at its normal 10-second TTL.
-- **BME280:** shared I2C SDA21/SCL22, tries addresses 0x76 then 0x77, requires chip
+- **BME280:** shared I2C (legacy proposed SDA21/SCL22), tries addresses 0x76 then 0x77, requires chip
   ID 0x60 (BMP280 substitutions are rejected). Live acknowledged chip-ID reads
   bracket library measurements; the cached library ID alone is not trusted.
   Reads about once per second and
@@ -158,13 +178,14 @@ for test in protocol_guard sensor_core disabled_adapters display_core; do
 done
 python3 test/test_sensor_config.py
 python3 test/test_display_config.py
+python3 test/test_partial_config.py
 ```
 
 Address/undefined-behavior sanitizer runs also passed with leak detection
 explicitly disabled because LeakSanitizer is unsupported under this environment's
 tracing. No memory-leak verification is claimed.
 
-Before hardware use: repeat the six-profile build in a suitable toolchain; verify wiring
+Before hardware use: repeat the eight-profile build in a suitable toolchain; verify wiring
 and board revision; add actual sensor-disconnect/corrupt-frame/bus-stall tests;
 check boot/reset and USB reconnect handling; measure timing and compare readings
 against references. Keep missing/invalid values null and retain local UNKNOWN

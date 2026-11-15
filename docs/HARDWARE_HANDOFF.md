@@ -16,6 +16,15 @@ This baseline stops before physical work. The default firmware is deliberately d
 
 The report's proposed GPIOs (UART2 RX16/TX17, I2C SDA21/SCL22, MQ-7 ADC34) are reference choices, not verified wiring instructions. Other ESP32 variants can have different pin constraints.
 
+## Available-parts partial path
+
+The team can start with SGP30 and then add a **confirmed PMS7003** without BME280
+or a display. Use [partial testing](PARTIAL_TESTING.md) for simulation, compile-only
+profiles and a separately reviewed hardware configuration. MQ-7 remains disabled;
+the current software does not support its acquisition/heater/calibration. The
+older BME-first sequence below is an alternative for a team that has BME280, not
+a requirement for testing SGP30. Actual board/module identification is still needed.
+
 ## Safe staged integration
 
 - Start with the dry serial scaffold and verify UNKNOWN/MISSING end to end.

@@ -1,6 +1,25 @@
-# Naseem local prototype baseline, version 0.4
+# Naseem local prototype baseline, version 0.5
 
 A runnable **academic software baseline**, based on the supplied *Indoor Air Quality Monitoring System with AI* report and slides. It implements local Python processing, a deterministic simulator, USB serial ingestion, SQLite journaling, explainable configurable rules, trend detection and CSV export. Optional PMS7003, SGP30 and BME280 firmware adapters are included but disabled in the default build. **No web/mobile dashboard or cloud service.**
+
+## Testing the parts the team has
+
+For **SGP30 only**, or **SGP30 + a confirmed PMS7003**, use the
+[partial-testing guide (English/Arabic)](docs/PARTIAL_TESTING.md).
+No BME280 or display is needed for this path. MQ-7 acquisition/heater control and
+calibration remain unimplemented. Other dust-sensor models are not supported.
+
+Try it without hardware:
+
+```sh
+python scripts/start.py simulate --sensors sgp30 --samples 72 --db data/sgp30-sim.sqlite3 --jsonl data/sgp30-sim.jsonl --verbose
+```
+
+Use `--sensors sgp30-pms7003` for the two-sensor simulation, with new filenames.
+Missing channels stay null. Expect UNKNOWN/PARTIAL below the illustrative rules,
+not NORMAL/VALID. Fresh elevated signals can still produce WATCH/HIGH. These are
+synthetic examples. The new firmware profiles are guarded **compile-only**
+fixtures, with no verified wiring claim and upload/program targets blocked.
 
 ## What is and is not complete
 
@@ -8,7 +27,7 @@ A runnable **academic software baseline**, based on the supplied *Indoor Air Qua
 - **Implemented and tested locally:** JSON protocol validation, synthetic simulation, replay, Python rule engine, SQLite/CSV, serial adapter using a fake device, firmware timing/response guard tests, display row rendering and virtual-port serial recovery.
 - **Implemented, not tested on ESP32 hardware:** optional PMS7003 UART parsing/acquisition, SGP30 one-second IAQ acquisition and BME280 environmental acquisition. Host tests cover portable parsing/readiness helpers; ESP32 builds check driver compatibility, not physical behavior.
 - **Gated by default:** the dry firmware still sends null/missing readings and remains UNKNOWN without initializing sensor buses. A separate opt-in configuration enables the three adapters only after wiring is verified.
-- **Cross-compiled:** the default, BME-only, BME+PMS and three-sensor ESP32 profiles, plus display-only and sensors+display compile fixtures: **all six passed**. See [verification](docs/VALIDATION.md).
+- **Eight ESP32 build targets:** dry, BME-only, BME+PMS, three-sensor, two display fixtures and two partial-sensor fixtures. The verification workflow builds each; see [verification](docs/VALIDATION.md) and the PR checks for the tested revision. Compilation is not physical validation.
 - **New display software:** an optional ILI9341 SPI adapter and tested two-row renderer. It is disabled by default and is not confirmed compatible with the purchased 2.8-inch screen. See [display integration](docs/DISPLAY.md).
 - **Still scaffold only:** MQ-7 acquisition/heater control. It remains disabled. No CO ppm conversion is supplied.
 - **Not verified:** real serial hardware, any actual sensor, wiring, calibration, electrical behavior, or measurement accuracy. No firmware was flashed. No device was connected.
@@ -69,7 +88,7 @@ on Linux/macOS; it is explicitly skipped on Windows or without pyserial.
 
 For cross-compilation, install PlatformIO 6.1.18 in a separate development
 virtual environment and run `python scripts/check.py --firmware`. This builds
-all six profiles and never uploads firmware. The two display profiles are
+all eight profiles and never uploads firmware. The display and partial-sensor profiles are
 compile fixtures with arbitrary pins and have an upload guard. Keep the
 default firmware dry until the actual boards are identified.
 

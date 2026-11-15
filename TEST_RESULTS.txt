@@ -1,34 +1,47 @@
-NASEEM 0.4.0 — SOFTWARE READINESS RESULTS
-Date: 2026-11-14
-Parent: published 2c1bd6c44cc362207ffcfa64231901acba35ed35 (PR #1)
-Environment: cloud Linux, Python 3.12, no physical device.
+NASEEM 0.5.0 — PARTIAL SENSOR SOFTWARE RESULTS
+Date: 2026-11-15
+Parent: published 91bcbfc71748ba1e29f2ef2f750f028d8d2d00aa (PR #1)
+Environment: cloud Linux, Python 3.12.14, pyserial 3.5, no physical device.
 Command: python scripts/check.py
 
 VERIFIED LOCALLY
-- 85 Python tests passed, including real pyserial over an OS virtual port.
+- 94 Python tests passed, including real pyserial over an OS virtual port.
 - 4 native C++ suites passed under -std=c++11 -Wall -Wextra -Werror.
-- 8 display configuration and 3 sensor configuration tests passed.
-- Demo: 72 accepted synthetic packets, 0 rejected, matching JSONL/SQLite/CSV.
-- Database initialization: zero artificial runs, idempotent, atomic on failure.
-- Foreign/corrupt/future/partial databases refused without modification.
-- Read-only history; missing paths never silently create databases.
-- SQLite backup includes committed WAL data while writer stays open.
-- Existing backup/export/demo destinations preserved.
-- Source launchers work from other directories and Arabic/spaces paths,
-  including forced CP1252 redirected output. USB installation tests are mocked.
+- 8 display + 3 sensor + 7 partial configuration tests passed.
+- Two partial simulations each accepted 72 synthetic packets, rejected 0.
+  Both: UNKNOWN=57, WATCH=9, HIGH=6; never NORMAL or VALID.
+  SGP30 only: WARMING_UP=3, PARTIAL=69.
+  SGP30 + PMS7003: WARMING_UP=6, PARTIAL=66.
+- All scenarios preserve absent channels as missing/null and synthetic source.
+- JSONL, replay, SQLite and CSV agree; both packaged databases pass integrity_check.
+- Full-sensor simulator defaults are unchanged (45 NORMAL, 12 UNKNOWN,
+  9 WATCH, 6 HIGH in the existing synthetic 72-record mixed example).
+- Partial header syntax tests enforce explicit pins before legacy defaults,
+  supported targets/devices, pin collisions, boolean flags and separate
+  compile-fixture versus verified-wiring modes.
+- Upload guard exercised with inert SCons targets; upload/program rejected.
+  No actual upload target or port discovery was used in those tests.
+- Existing database, launcher, serial and display regression checks still pass.
+- Independent final source/documentation review found no blocking issue.
 
-HOSTED VERIFICATION
-Previous published 0.3 commit passed host tests and all six ESP32 builds:
-https://github.com/Feras-MQ/Naseem/actions/runs/43589608528
-The 0.4 change does not modify firmware source. Expanded workflow includes
-Ubuntu/Python 3.10 and Windows/Python 3.12 operator tests. See PR #1's current
-checks for the result on this revision; no future CI pass is assumed here.
+CROSS-COMPILATION AND HOSTED VERIFICATION
+python scripts/check.py --firmware builds all eight declared ESP32 profiles.
+The two new targets are esp32-sgp30-compile-check and
+esp32-sgp30-pms7003-compile-check. Both block upload/program targets and use
+explicit compiler-fixture pins, not verified wiring. Build logs and the exact
+published-commit CI result are linked from the existing review PR:
+https://github.com/Feras-MQ/Naseem/pull/1
+The workflow checks Ubuntu/Python 3.10 and 3.12, Windows/Python 3.12 with actual
+batch launch/isolated USB setup, host C++/configuration tests and all 8 ESP32
+builds. Read the run for the matching commit; this file does not presume that
+a future run passes. Windows intentionally skips POSIX virtual-port checks.
 
 LIMITS
 No wiring, flashing, physical sensor/display, measurement accuracy, real IO
-timing or calibration tested. Exact screen controller/pinout and soldered-sensor
-identity remain unknown. MQ-7 stays disabled and its heater driver unimplemented.
-Default firmware initializes no sensors or display. Examples are synthetic.
-HTML output/content tests passed; actual visual browser QA was blocked by the
-executor's Chromium socket restriction and cloud browser file-URL policy.
-No code merged or deployed. No device settings or global packages changed.
+timing or calibration tested. Actual ESP32 board, SGP30 breakout, dust model,
+logic levels and pinout remain unverified. Only PMS7003 has a dust adapter.
+MQ-7 acquisition, heater control and calibration are unimplemented and disabled.
+Partial fixtures disable BME280 and the display. The default remains fully dry.
+SGP30 eCO2 is estimated; humidity compensation is not implemented.
+Examples are synthetic and do not validate ambient measurements or safety.
+No code merged or deployed. No physical device or global settings changed.

@@ -34,7 +34,7 @@ def main():
         pio = shutil.which("pio")
         if not pio:
             raise RuntimeError("Install PlatformIO 6.1.18 into your development environment first")
-        # Explicit targets from config, including compile-only display fixtures.
+        # Explicit targets from config, including compile-only display and sensor fixtures.
         import configparser
         config = configparser.ConfigParser(interpolation=None)
         config.read(ROOT / "firmware/platformio.ini")

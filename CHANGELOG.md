@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.0: Partial sensor testing
+
+- Added SGP30-only and SGP30 + PMS7003 compile fixtures with no BME280/display/MQ7.
+- Separated compiler-fixture mode from verified wiring. Explicit partial bus pins and conservative pin/conflict checks prevent silent legacy-default inheritance. Upload/program guard remains unconditional.
+- Added `simulate --sensors sgp30|sgp30-pms7003` while preserving the full demo default. Disabled channels stay missing/null and all examples remain synthetic.
+- Added compiler-gate, upload-guard and partial simulation/provenance regressions, plus staged no-display USB instructions in English/Arabic.
+- Exact ESP32/breakout/dust identity, wiring and hardware performance remain unverified. PMS7003 is the only supported dust sensor; MQ-7 acquisition/heater/calibration remains unimplemented.
+
 ## 0.4.0: Software ready for the team
 
 - Added an isolated one-command demo with SQLite, packets, CSV, provenance and a static offline chart report. Every run uses a new directory.

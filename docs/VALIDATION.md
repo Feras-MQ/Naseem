@@ -14,9 +14,9 @@ C++ compiler is required (default `g++`, or set `CXX` to its executable).
 The optional pyserial dependency enables the POSIX virtual-port integration test.
 Without that dependency, or on Windows, that one test is explicitly skipped.
 
-`python scripts/check.py --firmware` additionally compiles all six PlatformIO
+`python scripts/check.py --firmware` additionally compiles all eight PlatformIO
 profiles with a locally installed PlatformIO 6.1.18. It never uploads a binary.
-The default profile remains dry. The two display compile fixtures use explicit
+The default profile remains dry. The display and partial-sensor compile fixtures use explicit
 arbitrary test pins, not a proposed wiring diagram, and block PlatformIO upload
 and program targets. GitHub Actions definitions run the same checks; a prepared
 workflow is not evidence that a hosted CI run has passed.
@@ -80,3 +80,18 @@ driver or enabling physical acquisition. MQ-7 remains disabled.
 - Offline report content/output was tested, but visual browser inspection was
   blocked here: local Chromium process sockets were denied, and the cloud browser
   blocks file URLs. No screenshot-based visual QA is claimed.
+
+## Version 0.5 partial sensor path
+
+Two new compile fixtures exercise SGP30 independently of BME280/display and
+SGP30 with PMS7003. They use a separate fixture flag rather than claiming verified
+wiring. New syntax-compilation tests check actual static assertions, missing pins,
+mode exclusivity, device restrictions, collisions, unsupported targets and the
+resolved fixture flags. Upload-guard tests execute the real guard under an inert
+SCons target context; no upload command or device discovery runs.
+
+Partial simulator tests check every scenario, warm-up, missing/null channels,
+source labels, UNKNOWN/PARTIAL versus elevated available signals, unchanged full
+simulation and JSONL-to-replay-to-SQLite/CSV consistency. See [TEST_RESULTS.txt](../TEST_RESULTS.txt) and
+the current PR checks for actual counts and build results. No physical wiring,
+flashing, sensor reading or calibration was performed.

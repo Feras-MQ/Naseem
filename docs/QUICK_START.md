@@ -58,6 +58,16 @@ have been confirmed. See [the complete software guide](SOFTWARE_GUIDE.md).
 للتسجيل لاحقًا. **Setup-USB.cmd** يجهّز مكتبة USB داخل مجلد المشروع فقط،
 ويحتاج إنترنت للتنزيل. أمر `ports` يعرض المنافذ بدون ما يتصل بأي جهاز.
 
+## Only SGP30 and a dust sensor available?
+
+Use [the partial-testing guide](PARTIAL_TESTING.md). It includes software-only
+SGP30 and SGP30 + PMS7003 examples and later USB tests without a screen. The
+actual dust model must be PMS7003; MQ-7 is not implemented and stays disabled.
+
+إذا القطع المتوفرة SGP30 وحساس غبار، اتبعوا دليل الاختبار الجزئي في الرابط.
+ما تحتاجون BME280 أو شاشة لهذا المسار. لازم نتأكد أن حساس الغبار PMS7003،
+وMQ-7 يبقى معطّل لأن القراءة والتسخين والمعايرة لم تُنفّذ بعد.
+
 ## What is needed when the parts arrive
 
 Send clear front/back photographs of the ESP32, the purchased 2.8-inch display
